@@ -1,6 +1,5 @@
 import SwiftUI
 import WebKit
-import UniformTypeIdentifiers
 
 @main
 struct ADPApp: App {
@@ -28,36 +27,13 @@ struct ContentView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     final class Coordinator: NSObject, WKUIDelegate {
+        @available(iOS 15.0, *)
         func webView(_ webView: WKWebView,
-                     runOpenPanelWith parameters: WKOpenPanelParameters,
+                     requestMediaCapturePermissionFor origin: WKSecurityOrigin,
                      initiatedByFrame frame: WKFrameInfo,
-                     completionHandler: @escaping ([URL]?) -> Void) {
-            var finished = false
-            let picker = MultiImagePicker { urls in
-                if !finished { finished = true; completionHandler(urls) }
-            }
-            topViewController()?.present(picker, animated: true)
-        }
-        private func topViewController() -> UIViewController? {
-            let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-            let window = scenes.flatMap { $0.windows }.first { $0.isKeyWindow }
-            var vc = window?.rootViewController
-            while let p = vc?.presentedViewController { vc = p }
-            return vc
+                     type: WKMediaCaptureType,
+                     decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+            decisionHandler(.grant)
         }
     }
-}
-
-/// 多选图片/截图，交给网页的 <input type=file>
-final class MultiImagePicker: UIDocumentPickerViewController, UIDocumentPickerDelegate {
-    private let onPick: ([URL]?) -> Void
-    init(onPick: @escaping ([URL]?) -> Void) {
-        self.onPick = onPick
-        super.init(documentTypes: ["public.image"], in: .import)
-        self.delegate = self
-        self.allowsMultipleSelection = true
-    }
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { onPick(urls) }
-    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { onPick(nil) }
 }
