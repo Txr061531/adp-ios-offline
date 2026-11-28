@@ -1,0 +1,31 @@
+name: ADP
+options:
+  bundleIdPrefix: com.txr
+  deploymentTarget:
+    iOS: "15.6"
+settings:
+  base:
+    MARKETING_VERSION: "5.0.0"
+    CURRENT_PROJECT_VERSION: "50010"
+targets:
+  ADP:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: www
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.txr.adp
+        INFOPLIST_KEY_CFBundleDisplayName: 应用系统开发交付平台
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSCameraUsageDescription: 用于扫描二维码同步数据
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: 需要访问相册以识别二维码截图
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: 用于语音输入
+        INFOPLIST_KEY_UIRequiresFullScreen: NO
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsArbitraryLoads: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
