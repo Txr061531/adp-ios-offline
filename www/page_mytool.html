@@ -14639,7 +14639,6 @@ function adpDsrvMatrix() {
     };
   }
   function openImport(){
-    if(typeof isAdmin==='function'&&!isAdmin()){ toast('密钥功能仅管理员可用'); return; }
     var card=slide('导入 API 密钥包','把管理员发来的 ADP-K1|… 整段粘进来，验签通过即写入本机，AI 页自动带上密钥。',
       '<textarea id="iCode" style="width:100%;height:130px;border:1px solid #dfe4ee;border-radius:10px;padding:10px;font-size:12px;font-family:Consolas,monospace" placeholder="ADP-K1|...|..."></textarea>'
       +'<div style="margin-top:12px"><button id="iOk" style="height:38px;padding:0 16px;border-radius:9px;border:1px solid #2563eb;background:#2563eb;color:#fff;font-weight:700;cursor:pointer">导入并启用</button>'
@@ -14678,7 +14677,7 @@ function adpDsrvMatrix() {
     if(c) window.adpApiKey.apply();
     tryServer();
     var panel=document.getElementById('page-ai');
-    if(isAdmin()&&panel&&!document.getElementById('adpKeyBar')){
+    if(panel&&!document.getElementById('adpKeyBar')){
       var bar=document.createElement('div');
       bar.id='adpKeyBar';
       bar.style.cssText='margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#f3f7ff;border:1px solid #dbe6ff;font-size:12.5px;color:#1d3a8f;display:flex;flex-wrap:wrap;gap:10px;align-items:center';

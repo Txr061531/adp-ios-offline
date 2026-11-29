@@ -6,7 +6,7 @@ options:
 settings:
   base:
     MARKETING_VERSION: "5.0.0"
-    CURRENT_PROJECT_VERSION: "50013"
+    CURRENT_PROJECT_VERSION: "50014"
 targets:
   ADP:
     type: application
