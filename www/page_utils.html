@@ -14465,12 +14465,14 @@ function adpDsrvMatrix() {
 </script>
 
 <script src="adp-mobile.js" id="adp-mobile-js"></script>
+<script src="adp-license.js" id="adp-license-js"></script>
 </body>
 </html>
 <script>
 (function(){
   var t='utils';
-  function go(){ try{ if(typeof window.setPage==='function' && !document.body.classList.contains('locked')){ window.setPage(t); } }catch(e){} }
+  var done=0;
+      function go(){ if(done) return; try{ if(typeof window.setPage==='function' && !document.body.classList.contains('locked')){ window.setPage(t); done=1; } }catch(e){} }
   function hook(){
     if(typeof window.unlockUI==='function'){
       if(!window.unlockUI.__adpPatched){
@@ -14481,7 +14483,7 @@ function adpDsrvMatrix() {
       go(); try{ window.adpKeyMount&&window.adpKeyMount(); }catch(e){}
     }
   }
-  var n=0, iv=setInterval(function(){ hook(); if(++n>40) clearInterval(iv); },150);
+  var n=0, iv=setInterval(function(){ hook(); if(done||++n>40) clearInterval(iv); },150);
   document.addEventListener('DOMContentLoaded',function(){ setTimeout(hook,120); });
 })();
 </script>
