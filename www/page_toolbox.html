@@ -13553,7 +13553,7 @@ function adpTokenCard() {
     '<button class="btn ghost" id="btn-adp-token-clear">清掉</button></div>' +
     '<div id="adp-token-state" class="hint-box" style="margin-top:8px">未校验</div>' +
     '<div class="btn-row" style="margin-top:8px"><button class="btn ghost sm" id="btn-adp-signer" onclick="window.adpOpenLic&&window.adpOpenLic()">打开签发器（可批量签全班）</button></div>' +
-    '<div class="hint-box" style="margin-top:8px">授权串由管理员用离线「授权码签发器」生成（私钥不在本页面里）。签发器里可以一次签出全班每个人的串，导出 CSV 逐人发。' +
+    '<div class="hint-box" style="margin-top:8px">授权串由管理员在本机右下角「🎫 授权码」浮球里签发（私钥随包内置，签完即用）。签发器可一次签出全班每个人的串，批量复制逐人发。' +
     '<br>规则：<b>管理员账号</b>只认签名和到期，串给谁都能在这台机器上下发；<b>学生账号</b>还要求串里学号与本人学号一致，转手给别人就失效。</div>';
   page.insertBefore(card, page.firstChild);
   setVal('f-adp-token', State.token || '');

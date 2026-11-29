@@ -271,4 +271,10 @@
 
   window.adpLicense={signOne:signOne,verify:verifyCode,open:openLic};
   window.adpOpenLic=openLic;
+  function signRaw(txt){
+    return signKey().then(function(k){
+      return crypto.subtle.sign({name:'RSASSA-PKCS1-v1_5'},k,new TextEncoder().encode(String(txt)));
+    }).then(function(sig){return b64url(new Uint8Array(sig));});
+  }
+  window.adpSignPayload=signRaw;
 })();

@@ -61,3 +61,11 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else setTimeout(ready,0);
 })();
+
+/* 授权串卡片标题防叠字 */
+if(!document.getElementById('adp-tok-css')){
+  var st=document.createElement('style'); st.id='adp-tok-css';
+  st.textContent='#adp-token-card h2{flex-wrap:wrap;row-gap:4px;line-height:1.5}'
+   +'#adp-token-card h2 .sub{white-space:normal;flex:1 1 100%;display:block}';
+  document.head.appendChild(st);
+}
