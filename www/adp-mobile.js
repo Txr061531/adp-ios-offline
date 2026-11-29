@@ -37,6 +37,12 @@
   function css(){ if(document.getElementById('adp-mobile-css'))return;
     var st=document.createElement('style'); st.id='adp-mobile-css'; st.textContent=CSS; (document.head||document.documentElement).appendChild(st); }
   css();
+  var FIX='#adpMigFab{right:14px !important;bottom:calc(16px + env(safe-area-inset-bottom)) !important}'
+   +'#adpSyncFab{right:14px !important;bottom:calc(62px + env(safe-area-inset-bottom)) !important}'
+   +'#adpKeyFab{right:14px !important;bottom:calc(108px + env(safe-area-inset-bottom)) !important}';
+  function fixFab(){ if(document.getElementById('adp-fab-css'))return;
+    var st=document.createElement('style'); st.id='adp-fab-css'; st.textContent=FIX; (document.head||document.documentElement).appendChild(st); }
+  fixFab(); if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fixFab);
   function ready(){
     var rail=document.querySelector('.rail'); if(!rail||document.getElementById('adpMenuBtn'))return;
     var mask=document.createElement('div'); mask.className='rail-mask'; document.body.appendChild(mask);
