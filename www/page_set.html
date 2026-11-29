@@ -13439,7 +13439,7 @@ if (typeof document !== 'undefined') {
    ========================================================================== */
 
 /* ---------------- ① 授权串 ---------------- */
-var ADP_PUBKEY_B64 = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu8j7umwX9Ufnj9jKZaqGu9dTCr84KqT1/detlCbMuSKBKg/FAZXQ/vXAZTVbTTCEkkOI5CvKKc631VZZtIwV0O7Bwwzp2kKF+t6iGlv+yBKNBepXL1elXF43ByNSvBeGs2SP0R7IvT1H/UIGbZqemjreNfZtGP4NOmmw9FXJIat9rm1W6urC4yU77EYWq62R4OQgFcNbQQy/sfAm8xlJNbsCl8DtiSxmmVylpsYDNZX4Yuy9SxOc7RQfiIW5CD00DjZkAq6xKozV1ZWIroezMNBHTqTxAhgBYte1mmDNa+sgOyRESkGgGvrcdiMdLQ+CjWad8AsX7gHJjK9WcJuaTwIDAQAB';
+var ADP_PUBKEY_B64 = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAm3CbTZa9LisBNKf1cNw89lQdzN8IcqFzwnA3XrlhLNCp+S3wB690x0jcMWoVatPp81iC4EWveY9TEzdtrGeOZ0aebDS4YwKIZyhftSxSs9scGFYCQjGj9gd+EwffKyqu6RhKNDGs+jFb9Rqp7q6eFRcR9KCo1dlPRoFqi4BEQdQt68PBClbsIwSLvfPAekQMjrYAL/Kj/oI0ZUTdIVvMRZ3cIRkcCkXbpSgq/6rcjC8b2kIqUpDKHO6YXxdbyT8b3E9y1QtzMhrGGhH3ZEm8kpDwT4OYBW2DhQvr/ep7fi+LT5EfsOr4BBQGMUO+re/yefEKz75Q6WcXqNHo6c9kUwIDAQAB';
 
 function adpB64Bytes(s) {
   var t = String(s || '').replace(/\s+/g, '');
@@ -13465,7 +13465,7 @@ function adpTokenVerify(tok) {
   return new Promise(function (resolve) {
     var p = adpTokenParse(tok);
     if (!p) { resolve({ ok: false, why: '格式不对（应为 ADP1|学号|角色|到期|随机串.签名）' }); return; }
-    if (!(p.exp > Date.now())) { resolve({ ok: false, why: '授权串已过期' }); return; }
+    if (p.exp && p.exp <= Date.now()) { resolve({ ok: false, why: '授权串已过期' }); return; }
     var c = (typeof crypto !== 'undefined' && crypto.subtle) ? crypto.subtle : null;
     if (!c) { resolve({ ok: false, why: '这台机器的浏览器不支持验签（需要 WebCrypto）' }); return; }
     var key, data, sig;
@@ -13552,7 +13552,7 @@ function adpTokenCard() {
     '<button class="btn ghost" id="btn-adp-token">校验授权串</button>' +
     '<button class="btn ghost" id="btn-adp-token-clear">清掉</button></div>' +
     '<div id="adp-token-state" class="hint-box" style="margin-top:8px">未校验</div>' +
-    '<div class="btn-row" style="margin-top:8px"><a class="btn ghost sm" id="btn-adp-signer" href="管理员授权码签发器.html" target="_blank" rel="noopener">打开签发器（可批量签全班）</a></div>' +
+    '<div class="btn-row" style="margin-top:8px"><button class="btn ghost sm" id="btn-adp-signer" onclick="window.adpOpenLic&&window.adpOpenLic()">打开签发器（可批量签全班）</button></div>' +
     '<div class="hint-box" style="margin-top:8px">授权串由管理员用离线「授权码签发器」生成（私钥不在本页面里）。签发器里可以一次签出全班每个人的串，导出 CSV 逐人发。' +
     '<br>规则：<b>管理员账号</b>只认签名和到期，串给谁都能在这台机器上下发；<b>学生账号</b>还要求串里学号与本人学号一致，转手给别人就失效。</div>';
   page.insertBefore(card, page.firstChild);

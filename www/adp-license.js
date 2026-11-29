@@ -81,7 +81,7 @@
     var c1=card('单个签发','留空学号表示「全员通用码」；有效期最长 365 天，也可签永久码。');
     c1.innerHTML+='<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">'
       +'<label style="font-size:12.5px;color:#39466a">学号 <input id="lic-sid" placeholder="如 GZ25207113，留空=全员" style="'+INP+';width:200px"></label>'
-      +'<label style="font-size:12.5px;color:#39466a">角色 <select id="lic-role" style="'+INP+'"><option value="学生">学生</option><option value="管理员">管理员</option><option value="*">不限</option></select></label>'
+      +'<label style="font-size:12.5px;color:#39466a">角色 <select id="lic-role" style="'+INP+'"><option value="student">学生</option><option value="admin" selected>管理员（解锁 Key 下发）</option><option value="*">不限</option></select></label>'
       +'<label style="font-size:12.5px;color:#39466a">有效期 <select id="lic-days" style="'+INP+'"><option>7</option><option selected>30</option><option>90</option><option>180</option><option>365</option><option value="0">永久</option></select> 天</label>'
       +'<button id="lic-gen" style="'+BTN+'">生成授权码</button></div>'
       +'<div id="lic-out" style="display:none;margin-top:14px;display:none">'
@@ -124,7 +124,7 @@
       var box=$('lic-log');
       if(!a.length){box.innerHTML='<span style="color:#9aa4b8">暂无记录</span>';return;}
       box.innerHTML=a.map(function(r){return '<div style="padding:6px 0;border-bottom:1px dashed #eef1f7">'
-        +'<b>'+r.sid+'</b> · '+(r.role||'')+' · 到期 '+(r.exp?new Date(r.exp).toLocaleDateString():'永久')
+        +'<b>'+r.sid+'</b> · '+({admin:'管理员',student:'学生',teacher:'教师'}[r.role]||r.role||'')+' · 到期 '+(r.exp?new Date(r.exp).toLocaleDateString():'永久')
         +' <span style="color:#9aa4b8">· '+new Date(r.at).toLocaleString()+'</span></div>';}).join('');
     }
     function copyText(s,msgEl){
@@ -165,8 +165,8 @@
         if(idx>=sids.length){ $('lic-msg2').textContent='完成：'+out.length+' 条'+(bad?('，失败 '+bad):'');
           $('lic-all').textContent=out.join('\n'); window.__licAllOut=out.join('\n'); return; }
         var sid=sids[idx++];
-        signOne(sid,'学生',String(exp)).then(function(code){
-          out.push(sid+'  '+code); log({sid:sid,role:'学生',exp:exp,at:Date.now()}); next();
+        signOne(sid,'student',String(exp)).then(function(code){
+          out.push(sid+'  '+code); log({sid:sid,role:'student',exp:exp,at:Date.now()}); next();
         }).catch(function(){ bad++; next(); });
       })();
     };
@@ -270,4 +270,5 @@
   window.addEventListener('resize',function(){applyMobile();});
 
   window.adpLicense={signOne:signOne,verify:verifyCode,open:openLic};
+  window.adpOpenLic=openLic;
 })();
