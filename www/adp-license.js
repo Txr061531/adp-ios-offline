@@ -61,16 +61,21 @@
   var INP='height:36px;border-radius:9px;border:1px solid #dfe4ee;padding:0 10px;font-size:13px;font-family:inherit';
   var BTN='height:36px;padding:0 16px;border-radius:9px;border:1px solid #2563eb;background:#2563eb;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit';
 
-  function buildPage(){
-    if(document.getElementById('page-lic')) return;
-    var stage=document.querySelector('.stage'); if(!stage) return;
-    var sec=el('section','',''); sec.id='page-lic'; sec.className='page';
-    sec.innerHTML='<div class="page-head"><h1>授权码签发器</h1>'
-      +'<p>为学号签发 RSA 签名的授权码（ADP1 格式），学生把码粘进「更多工具 → 授权码激活」即可激活；码里带学号、角色与到期时间，改一个字验签即失败。</p></div>'
-      +'<div id="licBody"></div>';
-    stage.appendChild(sec);
-
-    var body=sec.querySelector('#licBody');
+  function buildPanel(){
+    if(document.getElementById('adpLicPanel')) return document.getElementById('adpLicPanel');
+    var mask=el('div','position:fixed;inset:0;background:rgba(8,15,30,.5);z-index:9300;display:flex;align-items:center;justify-content:center;padding:12px');
+    mask.id='adpLicPanel';
+    mask.addEventListener('click',function(e){ if(e.target===mask) mask.remove(); });
+    var c=el('div','width:760px;max-width:98vw;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;background:#f3f5f9;border-radius:16px;box-shadow:0 20px 60px rgba(16,32,64,.3)');
+    c.style.padding='0';
+    c.innerHTML='<div style="flex:0 0 auto;padding:16px 18px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px">'
+      +'<div><div style="font-size:17px;font-weight:700;color:#14213d">授权码签发器</div>'
+      +'<div style="font-size:12.5px;color:#77839c;margin-top:4px;line-height:1.7">签发 ADP1 格式授权码；学生粘进「更多工具 → 授权码激活」即生效，改一个字验签就失败。</div></div>'
+      +'<button id="adpLicClose" style="height:32px;padding:0 12px;border-radius:9px;border:1px solid #dfe4ee;background:#fff;color:#39466a;font-size:13px;cursor:pointer;flex:0 0 auto">关闭</button></div>'
+      +'<div id="licBody" style="overflow:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 4px"></div>';
+    mask.appendChild(c); document.body.appendChild(mask);
+    c.querySelector('#adpLicClose').onclick=function(){ mask.remove(); };
+    var body=c.querySelector('#licBody'); body.style.padding='0 18px 18px';
 
     /* 单个签发 */
     var c1=card('单个签发','留空学号表示「全员通用码」；有效期最长 365 天，也可签永久码。');
@@ -177,11 +182,15 @@
     $('lic-clear').onclick=function(){ localStorage.removeItem('adp_lic_log'); renderLog(); };
     renderLog();
     applyMobile();
+    return mask;
   }
 
   function applyMobile(){
-    var sec=document.getElementById('page-lic'); if(!sec) return;
-    if(window.innerWidth<=860){ sec.querySelectorAll('input,select').forEach(function(i){i.style.width='100%';}); }
+    var sec=document.getElementById('adpLicPanel'); if(!sec) return;
+    if(window.innerWidth<=860){
+      sec.querySelectorAll('input,select').forEach(function(i){i.style.width='100%';});
+      var c=sec.firstChild; if(c){ c.style.padding='14px'; c.style.width='96vw'; }
+    }
   }
 
   /* 学生端：更多工具页加「授权码激活」卡片 */
@@ -215,6 +224,16 @@
   }
 
   var added=false;
+  function addFab(){
+    if(!isAdminNow()) return;
+    if(document.getElementById('adpLicFab')) return;
+    var f=document.createElement('button');
+    f.id='adpLicFab'; f.type='button'; f.textContent='🎫 授权码';
+    f.style.cssText='position:fixed;right:14px;bottom:154px;z-index:8000;height:38px;padding:0 14px;border-radius:999px;border:1px solid #cddbfb;background:#fff;color:#1d3a8f;font-size:13px;font-weight:700;box-shadow:0 8px 22px rgba(24,52,110,.18);cursor:pointer;font-family:inherit';
+    f.onclick=openLic;
+    document.body.appendChild(f);
+  }
+
   function addNav(){
     if(isAdminNow()&&!document.querySelector('.nav-item[data-page="lic"]')){
       var nav=document.getElementById('nav'); if(!nav) return;
@@ -230,17 +249,8 @@
   }
   function openLic(){
     if(!isAdminNow()){ if(window.toast) toast('授权码签发器仅管理员可用'); return; }
-    buildPage();
-    if(window.PAGE_TITLE) PAGE_TITLE.lic='授权码签发';
-    try{ if(typeof setPage==='function'){ setPage('lic'); } }catch(e){}
-    var p=document.getElementById('page-lic');
-    if(p&&!p.classList.contains('active')){
-      document.querySelectorAll('.page').forEach(function(q){q.classList.remove('active');});
-      p.classList.add('active');
-      var crumb=document.getElementById('crumb'); if(crumb) crumb.textContent='授权码签发';
-    }
-    if(window.innerWidth<=860){var r=document.querySelector('.rail');if(r)r.classList.remove('open');var m=document.querySelector('.rail-mask');if(m)m.classList.remove('show');}
-    applyMobile();
+    if(document.getElementById('adpLicPanel')) return;
+    buildPanel();
   }
 
   var _patched=false;
@@ -253,11 +263,10 @@
       }
     }catch(e){}
   }
-  function boot(){ addNav(); buildStudentCard(); applyMobile(); hook();
-    if(isAdminNow()&&!document.getElementById('page-lic')) buildPage(); }
+  function boot(){ buildStudentCard(); applyMobile(); hook(); addFab(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,500);});
   else setTimeout(boot,500);
-  setInterval(function(){ hook(); if(isAdminNow()&&!document.querySelector('.nav-item[data-page=\"lic\"]')) addNav(); },1500);
+  setInterval(function(){ hook(); addFab(); },1500);
   window.addEventListener('resize',function(){applyMobile();});
 
   window.adpLicense={signOne:signOne,verify:verifyCode,open:openLic};

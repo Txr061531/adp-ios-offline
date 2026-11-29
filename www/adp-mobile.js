@@ -39,7 +39,8 @@
   css();
   var FIX='#adpMigFab{right:14px !important;bottom:calc(16px + env(safe-area-inset-bottom)) !important}'
    +'#adpSyncFab{right:14px !important;bottom:calc(62px + env(safe-area-inset-bottom)) !important}'
-   +'#adpKeyFab{right:14px !important;bottom:calc(108px + env(safe-area-inset-bottom)) !important}';
+   +'#adpKeyFab{right:14px !important;bottom:calc(108px + env(safe-area-inset-bottom)) !important}'
+   +'#adpLicFab{right:14px !important;bottom:calc(154px + env(safe-area-inset-bottom)) !important}';
   function fixFab(){ if(document.getElementById('adp-fab-css'))return;
     var st=document.createElement('style'); st.id='adp-fab-css'; st.textContent=FIX; (document.head||document.documentElement).appendChild(st); }
   fixFab(); if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fixFab);
